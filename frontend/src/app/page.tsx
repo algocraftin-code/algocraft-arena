@@ -1,0 +1,140 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { listProblems } from "@/modules/problem/api";
+import type { ProblemSummary } from "@/modules/problem/types";
+
+const DIFFICULTIES = ["ALL", "EASY", "MEDIUM", "HARD"];
+
+export default function HomePage() {
+  const [problems, setProblems] = useState<ProblemSummary[]>([]);
+  const [difficulty, setDifficulty] = useState("ALL");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    listProblems(difficulty === "ALL" ? undefined : difficulty)
+      .then((res) => {
+        if (active) {
+          setProblems(res.items);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Failed to load problems");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [difficulty]);
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-10">
+      <section className="mb-10 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-[#0a1020] to-slate-950 p-8">
+        <span className="inline-block rounded-full border border-amber-400/35 bg-amber-400/10 px-3.5 py-1 text-xs font-extrabold tracking-widest text-amber-300 uppercase">
+          Spring Boot 4 + Next.js • Modular Arena
+        </span>
+        <h1 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-5xl">
+          Code, Battle 1v1, &amp; Ace{" "}
+          <span className="text-amber-400">AI Interviews</span>
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm text-slate-400 sm:text-base">
+          Compile real Java, JavaScript, and Python solutions, challenge friends in ELO-rated
+          coding duels, and get instant Big-O + FAANG feedback from Gemini AI.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href="/battle"
+            className="rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-5 py-3 text-sm font-black text-slate-950 transition hover:brightness-110"
+          >
+            Start 1v1 Battle
+          </Link>
+          <Link
+            href="/leaderboard"
+            className="rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:border-slate-500"
+          >
+            View Leaderboard
+          </Link>
+        </div>
+      </section>
+
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-black text-white">DSA Problem Arena</h2>
+        <div className="flex gap-2 rounded-xl border border-slate-800 bg-slate-900 p-1">
+          {DIFFICULTIES.map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => {
+                setLoading(true);
+                setDifficulty(d);
+              }}
+              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                difficulty === d
+                  ? "bg-amber-400 text-slate-950"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              {d}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-2xl border border-rose-500/40 bg-rose-950/40 p-4 text-sm text-rose-200">
+          {error} (Ensure Spring Boot backend is running on port 8080)
+        </div>
+      )}
+
+      {loading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="h-20 animate-pulse rounded-2xl bg-slate-900/70" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-3">
+          {problems.map((p) => (
+            <Link
+              key={p.id}
+              href={`/problems/${p.slug}`}
+              className="group flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/70 p-5 transition hover:border-amber-400/50 hover:bg-slate-900"
+            >
+              <div>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs text-slate-500">#{p.id}</span>
+                  <h3 className="text-lg font-bold text-white group-hover:text-amber-300">
+                    {p.title}
+                  </h3>
+                </div>
+                <p className="mt-1 text-xs font-medium text-slate-400">{p.category}</p>
+              </div>
+              <div className="flex items-center gap-4">
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-extrabold ${
+                    p.difficulty === "EASY"
+                      ? "bg-emerald-500/15 text-emerald-300"
+                      : p.difficulty === "MEDIUM"
+                        ? "bg-amber-500/15 text-amber-300"
+                        : "bg-rose-500/15 text-rose-300"
+                  }`}
+                >
+                  {p.difficulty}
+                </span>
+                <span className="text-sm font-bold text-sky-400 group-hover:translate-x-0.5 transition">
+                  Solve →
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </main>
+  );
+}

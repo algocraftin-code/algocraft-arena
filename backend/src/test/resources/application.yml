@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:algocraft_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+
+app:
+  cors:
+    allowed-origins: http://localhost:3000
+  jwt:
+    secret: test-jwt-secret-for-algocraft-arena-32-bytes-minimum
+    ttl: 1h
+    issuer: algocraft-arena
+  gemini:
+    api-key: ""
