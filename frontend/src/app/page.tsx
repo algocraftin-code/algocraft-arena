@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { API_BASE } from "@/lib/api";
 import { listProblems } from "@/modules/problem/api";
 import type { ProblemSummary } from "@/modules/problem/types";
 
@@ -12,6 +13,13 @@ export default function HomePage() {
   const [difficulty, setDifficulty] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
+
+  const handleRetry = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    setRetryTick((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -31,7 +39,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [difficulty]);
+  }, [difficulty, retryTick]);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
@@ -87,8 +95,20 @@ export default function HomePage() {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-rose-500/40 bg-rose-950/40 p-4 text-sm text-rose-200">
-          {error} (Ensure Spring Boot backend is running on port 8080)
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/40 bg-rose-950/40 p-4 text-sm text-rose-200">
+          <span>
+            {error} —{" "}
+            {API_BASE.includes("localhost")
+              ? "Ensure Spring Boot backend is running on port 8080."
+              : "Backend server may be waking up from sleep (~60s on free tier)."}
+          </span>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="cursor-pointer rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:brightness-110"
+          >
+            Retry
+          </button>
         </div>
       )}
 
