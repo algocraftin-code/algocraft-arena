@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "users")
@@ -40,6 +41,15 @@ public class User {
     @Column(nullable = false)
     private int wins = 0;
 
+    @Column(name = "current_streak", nullable = false)
+    private int currentStreak = 0;
+
+    @Column(name = "best_streak", nullable = false)
+    private int bestStreak = 0;
+
+    @Column(name = "last_solved_date")
+    private LocalDate lastSolvedDate;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -60,5 +70,11 @@ public class User {
     public void setSolvedCount(int solvedCount) { this.solvedCount = solvedCount; }
     public int getWins() { return wins; }
     public void setWins(int wins) { this.wins = wins; }
+    public int getCurrentStreak() { return currentStreak; }
+    public void setCurrentStreak(int currentStreak) { this.currentStreak = currentStreak; }
+    public int getBestStreak() { return bestStreak; }
+    public void setBestStreak(int bestStreak) { this.bestStreak = bestStreak; }
+    public LocalDate getLastSolvedDate() { return lastSolvedDate; }
+    public void setLastSolvedDate(LocalDate lastSolvedDate) { this.lastSolvedDate = lastSolvedDate; }
     public Instant getCreatedAt() { return createdAt; }
 }

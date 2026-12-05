@@ -28,7 +28,9 @@ public final class UserTypes {
             int eloRating,
             int xp,
             int solvedCount,
-            int wins) {
+            int wins,
+            int currentStreak,
+            int bestStreak) {
 
         public static UserProfile from(User user) {
             return new UserProfile(
@@ -39,7 +41,9 @@ public final class UserTypes {
                     user.getEloRating(),
                     user.getXp(),
                     user.getSolvedCount(),
-                    user.getWins());
+                    user.getWins(),
+                    user.getCurrentStreak(),
+                    user.getBestStreak());
         }
     }
 

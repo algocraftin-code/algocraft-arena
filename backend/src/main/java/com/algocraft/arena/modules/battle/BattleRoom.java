@@ -34,6 +34,9 @@ public class BattleRoom {
     @Column(nullable = false, length = 20)
     private String status = "WAITING";
 
+    @Column(name = "vs_bot", nullable = false)
+    private boolean vsBot = false;
+
     @Column(name = "started_at")
     private Instant startedAt;
 
@@ -56,6 +59,8 @@ public class BattleRoom {
     public void setWinnerUserId(Long winnerUserId) { this.winnerUserId = winnerUserId; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public boolean isVsBot() { return vsBot; }
+    public void setVsBot(boolean vsBot) { this.vsBot = vsBot; }
     public Instant getStartedAt() { return startedAt; }
     public void setStartedAt(Instant startedAt) { this.startedAt = startedAt; }
     public Instant getEndedAt() { return endedAt; }

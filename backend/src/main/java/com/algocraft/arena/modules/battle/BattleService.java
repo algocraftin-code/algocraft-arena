@@ -32,6 +32,7 @@ public class BattleService {
     private final ProblemRepository problems;
     private final UserRepository users;
     private final SubmissionService submissionService;
+    private final BattleStreamBroker streamBroker;
     private final Clock clock;
 
     public BattleService(
@@ -39,11 +40,13 @@ public class BattleService {
             ProblemRepository problems,
             UserRepository users,
             SubmissionService submissionService,
+            BattleStreamBroker streamBroker,
             Clock clock) {
         this.battles = battles;
         this.problems = problems;
         this.users = users;
         this.submissionService = submissionService;
+        this.streamBroker = streamBroker;
         this.clock = clock;
     }
 
@@ -85,7 +88,32 @@ public class BattleService {
         room.setGuestUserId(guestUserId);
         room.setStatus("IN_PROGRESS");
         room.setStartedAt(clock.instant());
-        return toResponse(battles.save(room));
+        BattleRoomResponse response = toResponse(battles.save(room));
+        streamBroker.publish(response);
+        return response;
+    }
+
+    /** Starts an instant 1v1 duel against @algo_bot when no human rival is waiting. */
+    @Transactional
+    public BattleRoomResponse startBotDuel(long hostUserId, String roomCode) {
+        BattleRoom room = requireRoom(roomCode);
+        if (!room.getHostUserId().equals(hostUserId)) {
+            throw new ForbiddenException("Only the room host can summon @algo_bot");
+        }
+        if ("COMPLETED".equals(room.getStatus())) {
+            throw new ConflictException("Battle room has already ended");
+        }
+        if (room.getGuestUserId() != null) {
+            return toResponse(room);
+        }
+        User bot = ensureBotUser();
+        room.setGuestUserId(bot.getId());
+        room.setVsBot(true);
+        room.setStatus("IN_PROGRESS");
+        room.setStartedAt(clock.instant());
+        BattleRoomResponse response = toResponse(battles.save(room));
+        streamBroker.publish(response);
+        return response;
     }
 
     @Transactional
@@ -112,7 +140,9 @@ public class BattleService {
             settleElo(room, userId);
             wonBattle = true;
         }
-        return new BattleSubmitResponse(sub, toResponse(room), wonBattle);
+        BattleRoomResponse updated = toResponse(room);
+        streamBroker.publish(updated);
+        return new BattleSubmitResponse(sub, updated, wonBattle);
     }
 
     private void settleElo(BattleRoom room, long winnerId) {
@@ -167,6 +197,7 @@ public class BattleService {
                 room.getId(),
                 room.getRoomCode(),
                 room.getStatus(),
+                room.isVsBot(),
                 p.getId(),
                 p.getSlug(),
                 p.getTitle(),
@@ -176,6 +207,21 @@ public class BattleService {
                 winnerName,
                 room.getStartedAt(),
                 room.getEndedAt());
+    }
+
+    private User ensureBotUser() {
+        return users.findByUsernameIgnoreCase("algo_bot").orElseGet(() -> {
+            User bot = new User();
+            bot.setUsername("algo_bot");
+            bot.setEmail("bot@algocraft.dev");
+            bot.setPasswordHash("bot-disabled-login");
+            bot.setRole("BOT");
+            bot.setEloRating(1350);
+            bot.setXp(1500);
+            bot.setSolvedCount(25);
+            bot.setWins(12);
+            return users.save(bot);
+        });
     }
 
     private BattlePlayerInfo toPlayer(Long userId) {

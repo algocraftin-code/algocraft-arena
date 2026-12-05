@@ -8,6 +8,7 @@ import com.algocraft.arena.modules.battle.BattleTypes.CreateBattleRequest;
 import com.algocraft.arena.security.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,15 +18,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @RestController
 @RequestMapping("/api/v1/battles")
 public class BattleController {
 
     private final BattleService battleService;
+    private final BattleStreamBroker streamBroker;
 
-    public BattleController(BattleService battleService) {
+    public BattleController(BattleService battleService, BattleStreamBroker streamBroker) {
         this.battleService = battleService;
+        this.streamBroker = streamBroker;
     }
 
     @GetMapping("/open")
@@ -46,9 +50,19 @@ public class BattleController {
         return battleService.getRoom(roomCode);
     }
 
+    @GetMapping(path = "/{roomCode}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter streamRoom(@PathVariable String roomCode) {
+        return streamBroker.subscribe(roomCode, battleService.getRoom(roomCode));
+    }
+
     @PostMapping("/{roomCode}/join")
     public BattleRoomResponse join(@AuthenticationPrincipal Jwt jwt, @PathVariable String roomCode) {
         return battleService.joinRoom(CurrentUser.from(jwt).id(), roomCode);
+    }
+
+    @PostMapping("/{roomCode}/vs-bot")
+    public BattleRoomResponse summonBot(@AuthenticationPrincipal Jwt jwt, @PathVariable String roomCode) {
+        return battleService.startBotDuel(CurrentUser.from(jwt).id(), roomCode);
     }
 
     @PostMapping("/{roomCode}/submit")

@@ -13,11 +13,21 @@ public final class LeaderboardTypes {
             int eloRating,
             int xp,
             int solvedCount,
-            int wins) {
+            int wins,
+            int currentStreak,
+            int bestStreak) {
 
         public static LeaderboardEntry from(int rank, User u) {
             return new LeaderboardEntry(
-                    rank, u.getId(), u.getUsername(), u.getEloRating(), u.getXp(), u.getSolvedCount(), u.getWins());
+                    rank,
+                    u.getId(),
+                    u.getUsername(),
+                    u.getEloRating(),
+                    u.getXp(),
+                    u.getSolvedCount(),
+                    u.getWins(),
+                    u.getCurrentStreak(),
+                    u.getBestStreak());
         }
     }
 }

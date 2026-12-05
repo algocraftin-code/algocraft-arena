@@ -10,6 +10,8 @@ import com.algocraft.arena.modules.submission.SubmissionTypes.SubmissionResponse
 import com.algocraft.arena.modules.submission.SubmissionTypes.SubmitCodeRequest;
 import com.algocraft.arena.modules.user.User;
 import com.algocraft.arena.modules.user.UserRepository;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,16 +23,19 @@ public class SubmissionService {
     private final ProblemService problemService;
     private final CodeRunnerService runner;
     private final UserRepository users;
+    private final Clock clock;
 
     public SubmissionService(
             SubmissionRepository submissions,
             ProblemService problemService,
             CodeRunnerService runner,
-            UserRepository users) {
+            UserRepository users,
+            Clock clock) {
         this.submissions = submissions;
         this.problemService = problemService;
         this.runner = runner;
         this.users = users;
+        this.clock = clock;
     }
 
     @Transactional
@@ -54,19 +59,41 @@ public class SubmissionService {
         sub.setOutputLog(summary.log());
         Submission saved = submissions.save(sub);
 
-        if ("ACCEPTED".equals(summary.verdict()) && !alreadySolved) {
+        if ("ACCEPTED".equals(summary.verdict())) {
             User user = users.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
-            int bonusXp = switch (problem.getDifficulty()) {
-                case "HARD" -> 150;
-                case "MEDIUM" -> 100;
-                default -> 50;
-            };
-            user.setXp(user.getXp() + bonusXp);
-            user.setSolvedCount(user.getSolvedCount() + 1);
+            updateDailyStreak(user, LocalDate.now(clock));
+
+            if (!alreadySolved) {
+                int bonusXp = switch (problem.getDifficulty()) {
+                    case "HARD" -> 150;
+                    case "MEDIUM" -> 100;
+                    default -> 50;
+                };
+                if (problem.getId().equals(problemService.getDailyChallenge().id())) {
+                    bonusXp += 25;
+                }
+                user.setXp(user.getXp() + bonusXp);
+                user.setSolvedCount(user.getSolvedCount() + 1);
+            }
             users.save(user);
         }
 
         return SubmissionResponse.from(saved);
+    }
+
+    private void updateDailyStreak(User user, LocalDate today) {
+        LocalDate last = user.getLastSolvedDate();
+        if (last != null && last.equals(today)) {
+            return;
+        }
+        int nextStreak = (last != null && last.equals(today.minusDays(1)))
+                ? user.getCurrentStreak() + 1
+                : 1;
+        user.setCurrentStreak(nextStreak);
+        if (nextStreak > user.getBestStreak()) {
+            user.setBestStreak(nextStreak);
+        }
+        user.setLastSolvedDate(today);
     }
 
     @Transactional(readOnly = true)

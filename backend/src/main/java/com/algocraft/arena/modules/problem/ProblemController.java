@@ -24,6 +24,11 @@ public class ProblemController {
         return ListResponse.of(problemService.listProblems(difficulty));
     }
 
+    @GetMapping("/daily")
+    public ProblemSummary daily() {
+        return problemService.getDailyChallenge();
+    }
+
     @GetMapping("/{slug}")
     public ProblemDetail getOne(@PathVariable String slug) {
         return problemService.getBySlug(slug);

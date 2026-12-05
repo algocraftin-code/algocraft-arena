@@ -65,6 +65,10 @@ export default function SiteHeader() {
             {user ? (
               <>
                 <div className="hidden items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-bold sm:flex">
+                  <span className="text-orange-400" title={`Best streak: ${user.bestStreak ?? 0}d`}>
+                    🔥 {user.currentStreak ?? 0}d
+                  </span>
+                  <span className="text-slate-600">•</span>
                   <span className="text-amber-300">{user.eloRating} ELO</span>
                   <span className="text-slate-600">•</span>
                   <span className="text-sky-300">{user.xp} XP</span>

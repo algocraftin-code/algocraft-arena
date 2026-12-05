@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { API_BASE, subscribeWakeStatus, type WakeStatus } from "@/lib/api";
-import { listProblems } from "@/modules/problem/api";
+import { getDailyChallenge, listProblems } from "@/modules/problem/api";
 import type { ProblemSummary } from "@/modules/problem/types";
 
 const DIFFICULTIES = ["ALL", "EASY", "MEDIUM", "HARD"];
 
 export default function HomePage() {
   const [problems, setProblems] = useState<ProblemSummary[]>([]);
+  const [daily, setDaily] = useState<ProblemSummary | null>(null);
   const [difficulty, setDifficulty] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -21,6 +22,9 @@ export default function HomePage() {
   const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
+    getDailyChallenge()
+      .then(setDaily)
+      .catch(() => {});
     return subscribeWakeStatus(setWakeStatus);
   }, []);
 
@@ -79,6 +83,31 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+
+      {daily && (
+        <Link
+          href={`/problems/${daily.slug}`}
+          className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-500/40 bg-gradient-to-r from-orange-950/50 via-amber-950/35 to-slate-900 p-5 transition hover:border-amber-400"
+        >
+          <div className="flex items-center gap-4">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-400/20 text-2xl">
+              🔥
+            </span>
+            <div>
+              <div className="text-xs font-black tracking-widest text-amber-300 uppercase">
+                Today&apos;s Daily Challenge • +25 Bonus XP &amp; Streak
+              </div>
+              <div className="mt-0.5 text-lg font-black text-white">
+                #{daily.id} {daily.title}{" "}
+                <span className="ml-2 text-xs font-bold text-slate-400">({daily.category})</span>
+              </div>
+            </div>
+          </div>
+          <span className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950">
+            Solve Daily →
+          </span>
+        </Link>
+      )}
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-black text-white">DSA Problem Arena</h2>

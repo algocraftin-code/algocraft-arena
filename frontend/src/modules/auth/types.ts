@@ -7,6 +7,8 @@ export interface UserProfile {
   xp: number;
   solvedCount: number;
   wins: number;
+  currentStreak: number;
+  bestStreak: number;
 }
 
 export interface AuthResponse {

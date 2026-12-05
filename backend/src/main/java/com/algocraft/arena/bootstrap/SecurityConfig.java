@@ -40,7 +40,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/v1/problems/**",
-                                "/api/v1/leaderboard/**")
+                                "/api/v1/leaderboard/**",
+                                "/api/v1/battles/*/stream")
                         .permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                         .permitAll()

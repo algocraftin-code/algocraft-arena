@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api";
+import { API_BASE, apiFetch } from "@/lib/api";
 import type { SubmissionResponse } from "@/modules/problem/types";
 
 export interface BattlePlayerInfo {
@@ -11,6 +11,7 @@ export interface BattleRoomResponse {
   id: number;
   roomCode: string;
   status: string;
+  vsBot: boolean;
   problemId: number;
   problemSlug: string;
   problemTitle: string;
@@ -53,6 +54,32 @@ export function joinBattleRoom(roomCode: string) {
     method: "POST",
     auth: true,
   });
+}
+
+export function summonBotToBattle(roomCode: string) {
+  return apiFetch<BattleRoomResponse>(`/battles/${encodeURIComponent(roomCode)}/vs-bot`, {
+    method: "POST",
+    auth: true,
+  });
+}
+
+export function subscribeBattleRoom(
+  roomCode: string,
+  onRoom: (room: BattleRoomResponse) => void
+): () => void {
+  if (typeof window === "undefined" || typeof EventSource === "undefined") {
+    return () => {};
+  }
+  const es = new EventSource(`${API_BASE}/battles/${encodeURIComponent(roomCode)}/stream`);
+  es.addEventListener("room", (event) => {
+    try {
+      const parsed = JSON.parse((event as MessageEvent).data) as BattleRoomResponse;
+      onRoom(parsed);
+    } catch {
+      // ignore malformed SSE frame
+    }
+  });
+  return () => es.close();
 }
 
 export function submitBattleSolution(

@@ -8,6 +8,8 @@ export interface LeaderboardEntry {
   xp: number;
   solvedCount: number;
   wins: number;
+  currentStreak: number;
+  bestStreak: number;
 }
 
 export function fetchLeaderboard() {

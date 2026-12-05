@@ -21,6 +21,7 @@ public final class BattleTypes {
             Long id,
             String roomCode,
             String status,
+            boolean vsBot,
             Long problemId,
             String problemSlug,
             String problemTitle,

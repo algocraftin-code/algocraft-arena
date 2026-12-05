@@ -28,11 +28,15 @@ class AlgoCraftArenaTests {
 
     @Test
     void fullArenaFlowRegisterSolveBattleAndInterview() throws Exception {
-        // 1. Seeded problems are publicly browsable
+        // 1. Seeded problems & daily challenge are publicly browsable
         mockMvc.perform(get("/api/v1/problems"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.count").value(10))
                 .andExpect(jsonPath("$.items[0].slug").value("two-sum"));
+
+        mockMvc.perform(get("/api/v1/problems/daily"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.slug").isNotEmpty());
 
         // 2. Register two players
         String tokenA = registerAndGetToken("player_one", "p1@algocraft.dev");
@@ -117,6 +121,30 @@ class AlgoCraftArenaTests {
 
         JsonNode intJson = jsonMapper.readTree(intRes.getResponse().getContentAsString());
         assertThat(intJson.get("score").asInt()).isGreaterThanOrEqualTo(50);
+
+        // 6. Episode 2: Daily streak increments & instant vs-bot duel works
+        mockMvc.perform(get("/api/v1/auth/me")
+                        .header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.currentStreak").value(1))
+                .andExpect(jsonPath("$.bestStreak").value(1));
+
+        MvcResult botCreate = mockMvc.perform(post("/api/v1/battles")
+                        .header("Authorization", "Bearer " + tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"problemId\":1}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String botRoom = jsonMapper.readTree(botCreate.getResponse().getContentAsString())
+                .get("roomCode")
+                .asString();
+
+        mockMvc.perform(post("/api/v1/battles/" + botRoom + "/vs-bot")
+                        .header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.vsBot").value(true))
+                .andExpect(jsonPath("$.guest.username").value("algo_bot"));
     }
 
     private String registerAndGetToken(String username, String email) throws Exception {

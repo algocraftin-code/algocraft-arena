@@ -11,6 +11,10 @@ export function listProblems(difficulty?: string) {
   return apiFetch<{ items: ProblemSummary[]; count: number }>(`/problems${qs}`);
 }
 
+export function getDailyChallenge() {
+  return apiFetch<ProblemSummary>("/problems/daily");
+}
+
 export function getProblem(slug: string) {
   return apiFetch<ProblemDetail>(`/problems/${encodeURIComponent(slug)}`);
 }
