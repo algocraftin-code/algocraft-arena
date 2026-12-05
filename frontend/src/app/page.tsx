@@ -7,11 +7,18 @@ import { getDailyChallenge, listProblems } from "@/modules/problem/api";
 import type { ProblemSummary } from "@/modules/problem/types";
 
 const DIFFICULTIES = ["ALL", "EASY", "MEDIUM", "HARD"];
+const SHEETS = [
+  { id: "ALL", label: "All Sheets" },
+  { id: "ALGOCRAFT_CORE", label: "Core 10" },
+  { id: "BLIND_75", label: "Blind 75" },
+  { id: "STRIVER_TOP", label: "Striver Top" },
+];
 
 export default function HomePage() {
   const [problems, setProblems] = useState<ProblemSummary[]>([]);
   const [daily, setDaily] = useState<ProblemSummary | null>(null);
   const [difficulty, setDifficulty] = useState("ALL");
+  const [sheet, setSheet] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [wakeStatus, setWakeStatus] = useState<WakeStatus>({
@@ -36,7 +43,10 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
-    listProblems(difficulty === "ALL" ? undefined : difficulty)
+    listProblems(
+      difficulty === "ALL" ? undefined : difficulty,
+      sheet === "ALL" ? undefined : sheet
+    )
       .then((res) => {
         if (active) {
           setProblems(res.items);
@@ -52,7 +62,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [difficulty, retryTick]);
+  }, [difficulty, sheet, retryTick]);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
@@ -110,7 +120,28 @@ export default function HomePage() {
       )}
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-black text-white">DSA Problem Arena</h2>
+        <div>
+          <h2 className="text-xl font-black text-white">DSA Problem Arena</h2>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {SHEETS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => {
+                  setLoading(true);
+                  setSheet(s.id);
+                }}
+                className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                  sheet === s.id
+                    ? "border-sky-400 bg-sky-400/15 text-sky-300"
+                    : "border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="flex gap-2 rounded-xl border border-slate-800 bg-slate-900 p-1">
           {DIFFICULTIES.map((d) => (
             <button
@@ -180,8 +211,15 @@ export default function HomePage() {
                   <h3 className="text-lg font-bold text-white group-hover:text-amber-300">
                     {p.title}
                   </h3>
+                  {p.pro && (
+                    <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-black text-amber-300">
+                      PRO 👑
+                    </span>
+                  )}
                 </div>
-                <p className="mt-1 text-xs font-medium text-slate-400">{p.category}</p>
+                <p className="mt-1 text-xs font-medium text-slate-400">
+                  {p.category} • {p.sheet.replace("_", " ")}
+                </p>
               </div>
               <div className="flex items-center gap-4">
                 <span

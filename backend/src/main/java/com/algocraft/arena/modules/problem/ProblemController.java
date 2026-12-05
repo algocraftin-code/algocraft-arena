@@ -20,8 +20,10 @@ public class ProblemController {
     }
 
     @GetMapping
-    public ListResponse<ProblemSummary> list(@RequestParam(required = false) String difficulty) {
-        return ListResponse.of(problemService.listProblems(difficulty));
+    public ListResponse<ProblemSummary> list(
+            @RequestParam(required = false) String difficulty,
+            @RequestParam(required = false) String sheet) {
+        return ListResponse.of(problemService.listProblems(difficulty, sheet));
     }
 
     @GetMapping("/daily")

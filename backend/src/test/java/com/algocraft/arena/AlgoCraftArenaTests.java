@@ -28,11 +28,15 @@ class AlgoCraftArenaTests {
 
     @Test
     void fullArenaFlowRegisterSolveBattleAndInterview() throws Exception {
-        // 1. Seeded problems & daily challenge are publicly browsable
+        // 1. Seeded problems (20 across Core, Blind 75, Striver Top) & daily challenge are publicly browsable
         mockMvc.perform(get("/api/v1/problems"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.count").value(10))
+                .andExpect(jsonPath("$.count").value(20))
                 .andExpect(jsonPath("$.items[0].slug").value("two-sum"));
+
+        mockMvc.perform(get("/api/v1/problems?sheet=BLIND_75"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(6));
 
         mockMvc.perform(get("/api/v1/problems/daily"))
                 .andExpect(status().isOk())
@@ -145,6 +149,27 @@ class AlgoCraftArenaTests {
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
                 .andExpect(jsonPath("$.vsBot").value(true))
                 .andExpect(jsonPath("$.guest.username").value("algo_bot"));
+
+        // 7. Episode 3: Razorpay PRO checkout & verify upgrades user plan to PRO
+        MvcResult checkoutRes = mockMvc.perform(post("/api/v1/payments/checkout")
+                        .header("Authorization", "Bearer " + tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"plan\":\"PRO_MONTHLY\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.amountPaise").value(9900))
+                .andReturn();
+        String orderRef = jsonMapper.readTree(checkoutRes.getResponse().getContentAsString())
+                .get("orderRef")
+                .asString();
+
+        String verifyBody = jsonMapper.writeValueAsString(
+                java.util.Map.of("orderRef", orderRef, "paymentRef", "pay_demo_12345", "signature", "demo"));
+        mockMvc.perform(post("/api/v1/payments/verify")
+                        .header("Authorization", "Bearer " + tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(verifyBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plan").value("PRO"));
     }
 
     private String registerAndGetToken(String username, String email) throws Exception {

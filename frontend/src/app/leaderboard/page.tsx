@@ -42,7 +42,14 @@ export default function LeaderboardPage() {
                 </span>
                 <span className="text-orange-400">🔥 {r.currentStreak ?? 0}d</span>
               </div>
-              <div className="mt-2 font-mono text-lg font-black text-white">@{r.username}</div>
+              <div className="mt-2 flex items-center gap-2 font-mono text-lg font-black text-white">
+                <span>@{r.username}</span>
+                {r.plan === "PRO" && (
+                  <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
+                    PRO 👑
+                  </span>
+                )}
+              </div>
               <div className="mt-3 flex items-center gap-4 text-xs text-slate-300">
                 <span className="font-bold text-sky-300">{r.eloRating} ELO</span>
                 <span>{r.xp} XP</span>
@@ -77,7 +84,14 @@ export default function LeaderboardPage() {
               rows.map((r) => (
                 <tr key={r.userId} className="hover:bg-slate-800/40">
                   <td className="px-5 py-3.5 font-mono font-black text-amber-300">#{r.rank}</td>
-                  <td className="px-5 py-3.5 font-mono font-bold text-white">@{r.username}</td>
+                  <td className="px-5 py-3.5 font-mono font-bold text-white">
+                    <span>@{r.username}</span>
+                    {r.plan === "PRO" && (
+                      <span className="ml-2 rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-black text-amber-300">
+                        PRO 👑
+                      </span>
+                    )}
+                  </td>
                   <td className="px-5 py-3.5 font-bold text-sky-300">{r.eloRating}</td>
                   <td className="px-5 py-3.5 font-bold text-orange-400">
                     🔥 {r.currentStreak ?? 0}d

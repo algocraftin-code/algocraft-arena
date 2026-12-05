@@ -10,6 +10,8 @@ export interface ProblemSummary {
   title: string;
   difficulty: string;
   category: string;
+  sheet: string;
+  pro: boolean;
 }
 
 export interface ProblemDetail extends ProblemSummary {

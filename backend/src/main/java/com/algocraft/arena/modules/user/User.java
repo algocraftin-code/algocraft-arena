@@ -50,6 +50,18 @@ public class User {
     @Column(name = "last_solved_date")
     private LocalDate lastSolvedDate;
 
+    @Column(nullable = false, length = 20)
+    private String plan = "FREE";
+
+    @Column(name = "pro_until")
+    private Instant proUntil;
+
+    @Column(name = "ai_credits_used_today", nullable = false)
+    private int aiCreditsUsedToday = 0;
+
+    @Column(name = "ai_credits_date")
+    private LocalDate aiCreditsDate;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -76,5 +88,14 @@ public class User {
     public void setBestStreak(int bestStreak) { this.bestStreak = bestStreak; }
     public LocalDate getLastSolvedDate() { return lastSolvedDate; }
     public void setLastSolvedDate(LocalDate lastSolvedDate) { this.lastSolvedDate = lastSolvedDate; }
+    public String getPlan() { return plan; }
+    public void setPlan(String plan) { this.plan = plan; }
+    public Instant getProUntil() { return proUntil; }
+    public void setProUntil(Instant proUntil) { this.proUntil = proUntil; }
+    public int getAiCreditsUsedToday() { return aiCreditsUsedToday; }
+    public void setAiCreditsUsedToday(int aiCreditsUsedToday) { this.aiCreditsUsedToday = aiCreditsUsedToday; }
+    public LocalDate getAiCreditsDate() { return aiCreditsDate; }
+    public void setAiCreditsDate(LocalDate aiCreditsDate) { this.aiCreditsDate = aiCreditsDate; }
+    public boolean isProActive() { return "PRO".equalsIgnoreCase(plan); }
     public Instant getCreatedAt() { return createdAt; }
 }

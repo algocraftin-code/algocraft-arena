@@ -58,6 +58,9 @@ export default function SiteHeader() {
               <Link href="/leaderboard" className="transition hover:text-amber-300">
                 Leaderboard
               </Link>
+              <Link href="/pricing" className="font-bold text-amber-300 transition hover:text-amber-200">
+                Pro 👑
+              </Link>
             </nav>
           </div>
 
@@ -65,6 +68,14 @@ export default function SiteHeader() {
             {user ? (
               <>
                 <div className="hidden items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-bold sm:flex">
+                  {user.plan === "PRO" && (
+                    <>
+                      <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
+                        PRO 👑
+                      </span>
+                      <span className="text-slate-600">•</span>
+                    </>
+                  )}
                   <span className="text-orange-400" title={`Best streak: ${user.bestStreak ?? 0}d`}>
                     🔥 {user.currentStreak ?? 0}d
                   </span>

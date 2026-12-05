@@ -25,12 +25,14 @@ public final class UserTypes {
             String username,
             String email,
             String role,
+            String plan,
             int eloRating,
             int xp,
             int solvedCount,
             int wins,
             int currentStreak,
-            int bestStreak) {
+            int bestStreak,
+            int aiCreditsUsedToday) {
 
         public static UserProfile from(User user) {
             return new UserProfile(
@@ -38,12 +40,14 @@ public final class UserTypes {
                     user.getUsername(),
                     user.getEmail(),
                     user.getRole(),
+                    user.getPlan(),
                     user.getEloRating(),
                     user.getXp(),
                     user.getSolvedCount(),
                     user.getWins(),
                     user.getCurrentStreak(),
-                    user.getBestStreak());
+                    user.getBestStreak(),
+                    user.getAiCreditsUsedToday());
         }
     }
 

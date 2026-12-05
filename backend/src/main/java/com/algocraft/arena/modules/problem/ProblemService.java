@@ -33,10 +33,20 @@ public class ProblemService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProblemSummary> listProblems(String difficulty) {
-        List<Problem> list = (difficulty == null || difficulty.isBlank())
-                ? problems.findAllByOrderByIdAsc()
-                : problems.findByDifficultyIgnoreCaseOrderByIdAsc(difficulty.strip());
+    public List<ProblemSummary> listProblems(String difficulty, String sheet) {
+        boolean hasDiff = difficulty != null && !difficulty.isBlank();
+        boolean hasSheet = sheet != null && !sheet.isBlank();
+        List<Problem> list;
+        if (hasDiff && hasSheet) {
+            list = problems.findByDifficultyIgnoreCaseAndSheetIgnoreCaseOrderByIdAsc(
+                    difficulty.strip(), sheet.strip());
+        } else if (hasDiff) {
+            list = problems.findByDifficultyIgnoreCaseOrderByIdAsc(difficulty.strip());
+        } else if (hasSheet) {
+            list = problems.findBySheetIgnoreCaseOrderByIdAsc(sheet.strip());
+        } else {
+            list = problems.findAllByOrderByIdAsc();
+        }
         return list.stream().map(ProblemSummary::from).toList();
     }
 

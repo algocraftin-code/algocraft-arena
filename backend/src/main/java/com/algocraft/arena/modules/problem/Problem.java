@@ -28,6 +28,12 @@ public class Problem {
     @Column(nullable = false, length = 60)
     private String category;
 
+    @Column(nullable = false, length = 40)
+    private String sheet = "ALGOCRAFT_CORE";
+
+    @Column(name = "is_pro", nullable = false)
+    private boolean pro = false;
+
     @Column(nullable = false, columnDefinition = "TEXT")
     private String description;
 
@@ -55,6 +61,10 @@ public class Problem {
     public void setDifficulty(String difficulty) { this.difficulty = difficulty; }
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
+    public String getSheet() { return sheet; }
+    public void setSheet(String sheet) { this.sheet = sheet; }
+    public boolean isPro() { return pro; }
+    public void setPro(boolean pro) { this.pro = pro; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
     public String getConstraintsText() { return constraintsText; }

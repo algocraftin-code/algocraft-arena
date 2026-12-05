@@ -6,8 +6,11 @@ import type {
   SubmissionResponse,
 } from "@/modules/problem/types";
 
-export function listProblems(difficulty?: string) {
-  const qs = difficulty ? `?difficulty=${encodeURIComponent(difficulty)}` : "";
+export function listProblems(difficulty?: string, sheet?: string) {
+  const params = new URLSearchParams();
+  if (difficulty) params.set("difficulty", difficulty);
+  if (sheet) params.set("sheet", sheet);
+  const qs = params.toString() ? `?${params.toString()}` : "";
   return apiFetch<{ items: ProblemSummary[]; count: number }>(`/problems${qs}`);
 }
 

@@ -12,9 +12,11 @@ public final class ProblemTypes {
         }
     }
 
-    public record ProblemSummary(Long id, String slug, String title, String difficulty, String category) {
+    public record ProblemSummary(
+            Long id, String slug, String title, String difficulty, String category, String sheet, boolean pro) {
         public static ProblemSummary from(Problem p) {
-            return new ProblemSummary(p.getId(), p.getSlug(), p.getTitle(), p.getDifficulty(), p.getCategory());
+            return new ProblemSummary(
+                    p.getId(), p.getSlug(), p.getTitle(), p.getDifficulty(), p.getCategory(), p.getSheet(), p.isPro());
         }
     }
 
@@ -24,6 +26,8 @@ public final class ProblemTypes {
             String title,
             String difficulty,
             String category,
+            String sheet,
+            boolean pro,
             String description,
             String constraintsText,
             String starterJava,
@@ -38,6 +42,8 @@ public final class ProblemTypes {
                     p.getTitle(),
                     p.getDifficulty(),
                     p.getCategory(),
+                    p.getSheet(),
+                    p.isPro(),
                     p.getDescription(),
                     p.getConstraintsText(),
                     p.getStarterJava(),

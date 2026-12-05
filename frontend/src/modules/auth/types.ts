@@ -3,12 +3,14 @@ export interface UserProfile {
   username: string;
   email: string;
   role: string;
+  plan: string;
   eloRating: number;
   xp: number;
   solvedCount: number;
   wins: number;
   currentStreak: number;
   bestStreak: number;
+  aiCreditsUsedToday: number;
 }
 
 export interface AuthResponse {
