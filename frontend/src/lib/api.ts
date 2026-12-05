@@ -2,6 +2,21 @@ export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1";
 
 const TOKEN_KEY = "algocraft_arena_token";
+const WAKE_EVENT = "algocraft-wake-status";
+
+export type WakeStatus = { waking: boolean; attempt: number; maxAttempts: number };
+
+function emitWakeStatus(status: WakeStatus): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent<WakeStatus>(WAKE_EVENT, { detail: status }));
+}
+
+export function subscribeWakeStatus(cb: (status: WakeStatus) => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = (e: Event) => cb((e as CustomEvent<WakeStatus>).detail);
+  window.addEventListener(WAKE_EVENT, handler);
+  return () => window.removeEventListener(WAKE_EVENT, handler);
+}
 
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -13,6 +28,10 @@ export function setStoredToken(token: string | null): void {
   if (token) window.localStorage.setItem(TOKEN_KEY, token);
   else window.localStorage.removeItem(TOKEN_KEY);
   window.dispatchEvent(new Event("algocraft-auth"));
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export async function apiFetch<T>(
@@ -29,14 +48,41 @@ export async function apiFetch<T>(
     if (token) reqHeaders.set("Authorization", `Bearer ${token}`);
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...rest,
-    headers: reqHeaders,
-  });
+  const method = (rest.method ?? "GET").toUpperCase();
+  const isCloudGet = method === "GET" && !API_BASE.includes("localhost");
+  const maxAttempts = isCloudGet ? 24 : 1;
 
-  const payload = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(payload?.message || `Request failed (${res.status})`);
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...rest,
+        headers: reqHeaders,
+      });
+
+      // Retry transient 502/503/504 cold-start gateway responses on cloud GETs
+      if (isCloudGet && [502, 503, 504].includes(res.status) && attempt < maxAttempts) {
+        emitWakeStatus({ waking: true, attempt, maxAttempts });
+        await sleep(5000);
+        continue;
+      }
+
+      emitWakeStatus({ waking: false, attempt: 0, maxAttempts });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(payload?.message || `Request failed (${res.status})`);
+      }
+      return payload as T;
+    } catch (err) {
+      const isNetworkError = err instanceof TypeError;
+      if (isCloudGet && isNetworkError && attempt < maxAttempts) {
+        emitWakeStatus({ waking: true, attempt, maxAttempts });
+        await sleep(5000);
+        continue;
+      }
+      emitWakeStatus({ waking: false, attempt: 0, maxAttempts });
+      throw err;
+    }
   }
-  return payload as T;
+
+  throw new Error("Server timed out while waking up");
 }

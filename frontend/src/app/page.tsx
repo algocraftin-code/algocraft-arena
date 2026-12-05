@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { API_BASE } from "@/lib/api";
+import { API_BASE, subscribeWakeStatus, type WakeStatus } from "@/lib/api";
 import { listProblems } from "@/modules/problem/api";
 import type { ProblemSummary } from "@/modules/problem/types";
 
@@ -13,7 +13,16 @@ export default function HomePage() {
   const [difficulty, setDifficulty] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [wakeStatus, setWakeStatus] = useState<WakeStatus>({
+    waking: false,
+    attempt: 0,
+    maxAttempts: 24,
+  });
   const [retryTick, setRetryTick] = useState(0);
+
+  useEffect(() => {
+    return subscribeWakeStatus(setWakeStatus);
+  }, []);
 
   const handleRetry = useCallback(() => {
     setLoading(true);
@@ -93,6 +102,16 @@ export default function HomePage() {
           ))}
         </div>
       </div>
+
+      {wakeStatus.waking && loading && (
+        <div className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-400/40 bg-amber-950/35 p-4 text-sm text-amber-200">
+          <span className="h-2.5 w-2.5 animate-ping rounded-full bg-amber-400" />
+          <span>
+            Waking up cloud arena server (first visit after idle takes ~1–2 min)... Auto-retrying{" "}
+            {wakeStatus.attempt}/{wakeStatus.maxAttempts}
+          </span>
+        </div>
+      )}
 
       {error && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/40 bg-rose-950/40 p-4 text-sm text-rose-200">
