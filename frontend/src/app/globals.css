@@ -1,12 +1,82 @@
 @import "tailwindcss";
 
 :root {
-  --background: #060911;
+  --background: #060913;
+  --surface: #0b1121;
+  --surface-elevated: #0f172b;
   --foreground: #f8fafc;
+  --accent-orange: #f97316;
+  --accent-cyan: #22d3ee;
+  --grid-line: rgba(148, 163, 184, 0.055);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-geist-sans), sans-serif;
+}
+
+.telemetry-grid-bg {
+  background-color: #060913;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Precision surveyor crosshair accent */
+.crosshair-mark {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 1px solid rgba(249, 115, 22, 0.55);
+  pointer-events: none;
+}
+
+.crosshair-mark::before,
+.crosshair-mark::after {
+  content: "";
+  position: absolute;
+  background: rgba(249, 115, 22, 0.55);
+}
+
+.crosshair-mark::before {
+  left: 50%;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.crosshair-mark::after {
+  top: 50%;
+  left: -4px;
+  right: -4px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #f97316;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

@@ -17,9 +17,14 @@ export default function LeaderboardPage() {
   const topThree = rows.slice(0, 3);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="text-3xl font-black text-white">Arena Leaderboard</h1>
-      <p className="mt-1 text-sm text-slate-400">
+    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <span className="font-mono text-[11px] tracking-[0.2em] text-orange-400 uppercase">
+        — GLOBAL TELEMETRY RANKINGS
+      </span>
+      <h1 className="font-display mt-2 text-3xl font-bold text-white sm:text-5xl">
+        Arena Leaderboard
+      </h1>
+      <p className="mt-2 text-sm text-slate-400">
         Top coders ranked by 1v1 ELO rating, coding streaks, and DSA XP.
       </p>
 
