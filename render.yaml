@@ -12,7 +12,9 @@ services:
         - render.yaml
     envVars:
       - key: SPRING_PROFILES_ACTIVE
-        value: local
+        value: prod
+      - key: DATABASE_URL
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ALLOWED_ORIGINS
